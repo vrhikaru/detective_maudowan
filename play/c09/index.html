@@ -1861,6 +1861,7 @@ body.mdw-reading-layout #main,body.mdw-reading-layout .app>main{min-height:0;ove
 #ask{position:fixed!important;inset:0!important;padding:12px;box-sizing:border-box}
 #ask .row{display:flex;flex-wrap:nowrap;gap:8px}
 #ask .row .btn{white-space:nowrap;min-width:0;flex:1;padding:8px;font-size:16px}
-#ask>.panel{max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+#ask>.panel{width:min(360px,calc(100vw - 24px));max-width:360px!important;max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+@media(max-height:340px){#ask>.panel{padding:12px}#ask>.panel>div:first-child{display:none}}
 </style>
 <!--MDW_COMMON:css-end-->
