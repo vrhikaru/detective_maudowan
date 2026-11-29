@@ -62,6 +62,8 @@ async function loadChapters(){
   fitFrame(); addEventListener('resize',fitFrame); addEventListener('orientationchange',()=>setTimeout(fitFrame,250));
   setTimeout(()=>{ if(msg.isConnected) msg.textContent='讀取有點久……第一次打開要下載圖片和音樂，請稍等。'; }, 6000);
 })();
+// iPhone：靜音鍵打開時，遊戲（在 iframe 裡）的音樂也照樣播
+try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

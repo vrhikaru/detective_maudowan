@@ -36,8 +36,8 @@ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){} 
 function unlock(){
   const sfx=G('SFX');
   if(sfx&&typeof sfx.init==='function'){   // 第一案
-    sfx.init();if(sfx.ctx&&sfx.ctx.state!=='running')try{sfx.ctx.resume()}catch(e){}
-    if(sfx.want&&sfx.music&&sfx.music.name!==sfx.want&&!sfx.music.name)try{sfx.playTrack(sfx.want)}catch(e){}
+    c01Bgm();sfx.init();if(sfx.ctx&&sfx.ctx.state!=='running')try{sfx.ctx.resume()}catch(e){}
+    if(sfx.want&&sfx.on!==false&&(c01El?(c01Cur!==sfx.want||c01El.paused):!sfx.music.name))try{sfx.playTrack(sfx.want)}catch(e){}
   }
   if(G('typeof audio')==='object'){   // 第二案起：合成音效用的 AudioContext，要在手勢裡建立／恢復
     if(!G('audio'))try{(0,eval)('audio=new (window.AudioContext||window.webkitAudioContext)()')}catch(e){}
@@ -49,6 +49,29 @@ function unlock(){
 }
 ['pointerup','touchend','click','keydown'].forEach(t=>addEventListener(t,unlock,{capture:true,passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){T.stop()}});
+
+/* ===== 3b. 第一案的背景音樂改用 <audio> 播放 =====
+   原本 8 首配樂全部先解碼成 Web Audio（一首解開約 20 MB），iPhone/iPad 記憶體不夠時解不出來就沒有音樂，
+   Web Audio 也會被靜音鍵消音。<audio> 邊讀邊播，和第二案起的做法一樣。音效仍走原本的 Web Audio。 */
+let c01El=null,c01Cur=null;
+function c01Bgm(){
+  const S=G('SFX'),AS=G('ASSETS');
+  if(!S||!AS||typeof S.playTrack!=='function'||S.__mdwBgm||!Object.keys(AS).some(k=>/^bgm_/.test(k)))return;
+  S.__mdwBgm=true;
+  const el=c01El=new Audio();el.loop=true;el.preload='auto';el.setAttribute('playsinline','');
+  const inner=S.playTrack;
+  S.playTrack=function(name){
+    const u=AS['bgm_'+name];
+    if(!u){if(c01Cur){el.pause();c01Cur=null}return inner.call(this,name)}   // none / 沒有檔案的曲子 / 破案音照舊
+    if(c01Cur!==name){if(this.music&&this.music.name&&this.music.name!=='none')try{inner.call(this,'none')}catch(e){}c01Cur=name;el.src=u}
+    if(this.music)this.music.name=name;
+    el.muted=!this.on;el.volume=T.busy?.15:.5;
+    if(el.paused)el.play().catch(()=>{});
+  };
+  const tg=S.toggle;
+  if(typeof tg==='function')S.toggle=function(){const r=tg.apply(this,arguments);el.muted=!this.on;if(this.on&&c01Cur&&el.paused)el.play().catch(()=>{});return r};
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&c01El)c01El.pause()});
 
 /* ===== 4. 朗讀 ===== */
 const SS=window.speechSynthesis;
@@ -77,6 +100,7 @@ function clean(html){
 function pitchOf(p){if(!p)return 1;return Math.max(.7,Math.min(1.6,1+(p-700)/800))}
 function duck(on){
   try{const bg=G('bgmEl');if(bg&&!bg.paused){bg.volume=on?.12:.45}}catch(e){}
+  if(c01El&&!c01El.paused)c01El.volume=on?.15:.5;
   try{const s=G('SFX');if(s&&s.musicGain&&s.ctx&&s.on){const g=s.musicGain.gain,t=s.ctx.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(on?Math.min(g.value,.12):s._vol(s.music.name),t+.25)}}catch(e){}
 }
 T.say=function(text,opt={}){
@@ -133,7 +157,7 @@ function scan(){
 new MutationObserver(muts=>{for(const m of muts){const n=m.target.nodeType===1?m.target:m.target.parentElement;if(n&&n.closest&&n.closest('.rpg-text,.sky,.cal,head'))continue;scan();break}})
   .observe(document.documentElement,{childList:true,subtree:true,characterData:true});
 function domReady(){
-  addToggle();
+  addToggle();c01Bgm();
   // 第一案的小提示泡泡 #toast
   const t=document.getElementById('toast');
   if(t)new MutationObserver(()=>{if(t.classList.contains('show')&&T.on){const s=clean(t.innerHTML);if(s)T.say(s,{queue:T.busy})}}).observe(t,{attributes:true,attributeFilter:['class']});
@@ -162,8 +186,6 @@ window.MDW_TTS=T;
 })();
 </script>
 <!--MDW_COMMON:js-end-->
-
-
 <script type="application/json" id="mdw-slots">["char_wan", "char_dou", "char_mao", "cut_agency", "cut_team", "bgm_title", "bgm_open", "bgm_urgent", "bgm_mystery", "bgm_search", "bgm_think", "bgm_tension", "bgm_ending", "jingle_solve", "sting_twist", "sfx_stamp", "sfx_ok", "sfx_no", "sfx_warn", "npc_salmon", "susp_rabbit", "npc_hare", "res_frog", "npc_duck", "npc_xiong", "res_hippo", "res_turtle", "res_owl", "susp_hedgehog", "susp_squirrel", "bg_set_office", "bg_set_estuary_night", "bg_set_river", "bg_set_upstream", "bg_set_carrot_field", "res_bear", "clue_c6_glow", "clue_c6_algae", "clue_c6_bag", "clue_c6_print", "clue_c6_bread", "clue_c6_foam", "mic_c6_bg", "mic_c6_chain", "mic_c6_cluster", "mic_c6_sand", "mic_c6_bubble", "mic_c6_flea", "riv_c6_fork", "riv_c6_vial", "riv_c6_cross", "riv_c6_stone", "riv_c6_wobble", "eut_c6_bg", "eut_c6_fert", "eut_c6_bread", "eut_c6_soap", "eut_c6_bloom", "skim_c6_bg", "skim_c6_algae", "skim_c6_net", "skim_c6_fish", "plant_c6_bg", "plant_c6_reed", "plant_c6_flow", "cut_c6_night_walk", "cut_c6_glow", "cut_c6_glow_close", "cut_c6_knock", "cut_c6_frog_alarm", "cut_c6_frog_fish", "cut_c6_dou_tell", "cut_c6_tiao_ticket", "cut_c6_mao_serious", "cut_c6_river_green", "cut_c6_salmon_gasp", "cut_c6_wan_scoop", "cut_c6_wan_algae", "cut_c6_mao_where", "cut_c6_mao_send", "cut_c6_go", "cut_c6_ditches", "cut_c6_wan_search", "cut_c6_bag", "cut_c6_bread_foam", "cut_c6_mao_registry", "cut_c6_registry", "cut_c6_field", "cut_c6_tiao_proud", "cut_c6_tiao_why", "cut_c6_mao_rain", "cut_c6_mao_more", "cut_c6_duck", "cut_c6_frog_sorry", "cut_c6_mao_explain", "cut_c6_dou_net", "cut_c6_salmon_ok", "cut_c6_wan_plant", "cut_c6_promise", "cut_c6_tiao_spoon", "cut_c6_week_later", "cut_c6_mao_lesson", "cut_c6_fact_glow", "cut_c6_fact_salmon", "cut_c6_ending", "cut_c6_teaser", "bgm_c6_glow"]</script>
 <style>
 /* 系列共用的手帳風介面（跟第一案一樣：奶油底、白卡片、棕色細框）；夜晚只畫在場景框裡。手機直式一欄，上方月亮進度、下方求救按鈕 */
