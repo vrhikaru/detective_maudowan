@@ -53,8 +53,9 @@ async function loadChapters(){
   // 以 500×840 的手機畫面為基準：放得下就照比例放大，最多 2.4 倍；寬螢幕時遊戲置中
   const fitFrame=()=>{
     const r=stage.getBoundingClientRect(), W=r.width, H=r.height-(parseFloat(getComputedStyle(stage).paddingBottom)||0);
-    const s=Math.max(1,Math.min(2.4,W/500,H/840));
-    const w=s>1?Math.min(W/s,620):W, h=H/s;
+    const landscape=W>H;
+    const s=landscape?Math.max(1,Math.min(2.4,W/960,H/540)):Math.max(1,Math.min(2.4,W/500,H/840));
+    const w=landscape?W/s:(s>1?Math.min(W/s,620):W), h=H/s;
     f.style.width=w+'px'; f.style.height=h+'px';
     f.style.left=Math.max(0,(W-w*s)/2)+'px';
     f.style.transform=s>1?`scale(${s})`:'';

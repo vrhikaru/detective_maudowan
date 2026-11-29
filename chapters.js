@@ -29,7 +29,7 @@ window.MDW_CHAPTERS = {
       "ages": "6–10",
       "players": "1～3 人輪流",
       "stamp": "可以辦案",
-      "updated": "2026-10-12"
+      "updated": "2026-11-29"
     },
     {
       "id": "c02",
