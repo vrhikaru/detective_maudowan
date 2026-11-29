@@ -21,13 +21,31 @@ body{display:flex; flex-direction:column; height:100dvh}
 iframe{border:0; position:absolute; left:0; top:0; width:100%; height:100%; display:block; background:var(--paper); transform-origin:0 0}
 @media (orientation:landscape) and (max-height:500px){ .top{padding-top:calc(3px + env(safe-area-inset-top,0px)); padding-bottom:3px} .top a{padding:2px 10px; font-size:13px} }
 .msg{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; padding:24px; color:var(--muted)}
+
+.immersive>.top{display:none}
+.play-welcome{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#fff8ef;padding:20px;text-align:center}
+.play-welcome .card{width:min(420px,100%);box-sizing:border-box;padding:24px;border:3px solid #e9cfa3;border-radius:24px;background:#fff}
+.play-welcome .art{font-size:64px}
+.play-welcome h1{font-size:24px;margin:10px 0}
+.play-welcome p{font-size:18px;line-height:1.6}
+.play-welcome button{min-height:60px;width:100%;border:2px solid #633a20;border-radius:16px;background:#e8823c;color:white;font-size:24px;font-weight:800;cursor:pointer}
+@media(max-height:340px){.play-welcome .art{font-size:32px}.play-welcome .card{padding:12px}.play-welcome h1{margin:4px 0}.play-welcome p{margin:6px 0}}
 </style>
 </head>
 <body>
 <div class="top"><a href="./#cases">← 案件簿</a><span class="t" id="t">毛豆丸偵探社</span></div>
+<div class="play-welcome" id="welcome"><div class="card"><div class="art" aria-hidden="true"><img src="assets/ui/guide_next.png" alt="" width="100" height="100"></div><h1>毛豆丸偵探社</h1><p>看圖聽故事，按「下一頁」繼續。<br>跟三兄妹一起找線索！</p><button type="button" id="beginPlay">開始辦案 ▶</button></div></div>
 <div class="stage" id="stage"><div class="msg" id="msg">正在打開案件……</div></div>
 <script>
 /* 讀案件清單：放在網站上時讀 chapters.json；直接雙擊打開時瀏覽器不准讀檔，改用 chapters.js */
+window.MDW_FULLSCREEN=async function(force){
+ const active=!!(document.fullscreenElement||document.webkitFullscreenElement),enter=force===true||(!active&&!document.body.classList.contains('immersive'));
+ if(enter){document.body.classList.add('immersive');try{const request=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(request)await request.call(document.documentElement)}catch(e){}}
+ else{try{if(active)await(document.exitFullscreen?.()||document.webkitExitFullscreen?.())}catch(e){}document.body.classList.remove('immersive')}
+ document.querySelector('iframe')?.contentWindow.postMessage({mdw:'screen-state',active:document.body.classList.contains('immersive')},location.origin);dispatchEvent(new Event('resize'));
+};
+addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)document.body.classList.remove('immersive');document.querySelector('iframe')?.contentWindow.postMessage({mdw:'screen-state',active:document.body.classList.contains('immersive')},location.origin);dispatchEvent(new Event('resize'))});
+document.getElementById('beginPlay').onclick=()=>{document.getElementById('welcome').remove();window.MDW_FULLSCREEN(true);try{document.querySelector('iframe')?.contentWindow.MDW_AUDIO?.start()}catch(e){}};
 async function loadChapters(){
   try{ const r=await fetch('chapters.json',{cache:'no-cache'}); if(r.ok) return await r.json(); }catch(e){}
   if(!window.MDW_CHAPTERS) await new Promise(res=>{ const s=document.createElement('script'); s.src='chapters.js?'+Date.now(); s.onload=res; s.onerror=res; document.head.appendChild(s); });
@@ -37,11 +55,11 @@ async function loadChapters(){
 (async()=>{
   const id=new URLSearchParams(location.search).get('c')||'';
   const msg=document.getElementById('msg');
-  if(!/^c\d{2}$/.test(id)){ msg.textContent='找不到這個案件。'; return; }
+  if(!/^c\d{2}$/.test(id)){ document.getElementById('welcome')?.remove();msg.textContent='找不到這個案件。'; return; }
   let ch=null;
   try{ const d=await loadChapters(); ch=(d.chapters||[]).find(c=>c.id===id); }catch(e){}
   if(ch){ document.getElementById('t').textContent=`第 ${ch.no} 案・${ch.title}`; document.title=`${ch.title}・毛豆丸偵探社`; }
-  if(ch && ch.status!=='published'){ msg.textContent='這個案件還在調查中，敬請期待！'; return; }
+  if(ch && ch.status!=='published'){ document.getElementById('welcome')?.remove();msg.textContent='這個案件還在調查中，敬請期待！'; return; }
   const f=document.createElement('iframe');
   f.title=ch?ch.title:'遊戲'; f.allow='autoplay; fullscreen'; f.src=`play/${id}/index.html`;
   f.onload=()=>msg.remove();
