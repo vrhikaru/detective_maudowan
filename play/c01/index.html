@@ -381,7 +381,7 @@ function panelScroll(container,button){
 }
 function layoutGames(){
  const main=document.getElementById('main')||document.querySelector('.app>main');if(!main)return;
- const runner=main.querySelector(':scope>.runner');if(runner){const h=runner.querySelector('.rhint');if(h){const text=runner.classList.contains('back')?'按 ◀ ▶ 換跑道；按 ⤴ 跳。':'按 ⤴ 跳，躲開障礙物。';if(h.textContent!==text)h.textContent=text}}
+ const runner=main.querySelector(':scope>.runner');if(runner){const h=runner.querySelector('.rhint');if(h){const text=runner.classList.contains('back')?'按 ◀ ▶ 換跑道；按 ⤴ 跳。':'按 ⤴ 跳，躲開障礙物。';const base=h.cloneNode(true);base.querySelectorAll("rt").forEach(n=>n.remove());if(base.textContent!==text)h.textContent=text}}
  if(main.querySelector('.rpg-wrap'))return;
  let stack=main.querySelector(':scope>.stack')||main.querySelector(':scope>.notebook')||main.querySelector(':scope>#mini');
  if(!stack&&!main.querySelector('.scene-stage')&&[...main.children].some(e=>e.matches('.stage'))){stack=document.createElement('div');stack.className='stack';stack.append(...main.childNodes);main.append(stack)}
@@ -572,7 +572,10 @@ const downs=new Map();
 addEventListener('pointerdown',e=>downs.set(e.pointerId,e),true);
 addEventListener('pointerup',e=>downs.delete(e.pointerId),true);
 addEventListener('pointercancel',e=>{
-  const d=downs.get(e.pointerId);downs.delete(e.pointerId);if(!d||d.target.closest?.('.scene-stage,.mdw-puzzle-tray')||typeof (d.target.closest?.('button,[role=button]')||d.target).onpointercancel==='function')return;
+  const d=downs.get(e.pointerId);downs.delete(e.pointerId);if(!d||d.target.closest?.('.scene-stage,.mdw-puzzle-tray'))return;
+  // A board may own cancellation on an ancestor of the touched image/piece.
+  // Let that handler restore its gesture; synthesizing pointerup would commit it.
+  for(let node=d.target;node;node=node.parentElement)if(typeof node.onpointercancel==='function')return;
   const o={bubbles:true,cancelable:true,composed:true,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,clientX:e.clientX||d.clientX,clientY:e.clientY||d.clientY,button:0,buttons:0};
   const t=document.elementFromPoint(o.clientX,o.clientY)||d.target||document;
   try{t.dispatchEvent(new PointerEvent('pointerup',o))}catch(err){}
@@ -1531,10 +1534,11 @@ function miniSize(id){
     </div>
     <div class="lens-note" id="sizemsg">把 ${s.em} 拖向細縫，試試塞不塞得進去</div><button type="button" class="btn ghost" onclick="investigate('${id}')">回到調查 ▶</button>`;
   const stage=document.getElementById('sizestage'), el=document.getElementById('dragee'), slot=document.getElementById('slot');
-  const start=(e)=>{ e.preventDefault();
+  const start=(e)=>{ e.preventDefault();el.setPointerCapture(e.pointerId);const original=el.getAttribute("style");
+    el.onpointercancel=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",end);el.setAttribute("style",original);el.onpointercancel=null};
     const move=(ev)=>{ const r=stage.getBoundingClientRect();
       el.style.left=(ev.clientX-r.left)+'px'; el.style.top=(ev.clientY-r.top)+'px'; };
-    const end=()=>{ document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',end);
+    const end=()=>{ el.onpointercancel=null;document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',end);
       const er=el.getBoundingClientRect(), sr=slot.getBoundingClientRect();
       const near=er.left<sr.right+30 && er.right>sr.left-30 && er.top<sr.bottom+10 && er.bottom>sr.top-10;
       if(near) resolveSize(id); };
@@ -1567,10 +1571,11 @@ function miniTeeth(id){
     </div>
     <div class="lens-note">把牙印往上拖，疊到咬痕上比對</div><button type="button" class="btn ghost" onclick="investigate('${id}')">回到調查 ▶</button>`;
   const stage=document.getElementById('teethstage'), el=document.getElementById('stamp'), zone=document.getElementById('bitezone');
-  const start=(e)=>{ e.preventDefault();
+  const start=(e)=>{ e.preventDefault();el.setPointerCapture(e.pointerId);const original=el.getAttribute("style");
+    el.onpointercancel=()=>{document.removeEventListener("pointermove",move);document.removeEventListener("pointerup",end);el.setAttribute("style",original);el.onpointercancel=null};
     const move=(ev)=>{ const r=stage.getBoundingClientRect();
       el.style.left=(ev.clientX-r.left)+'px'; el.style.top=(ev.clientY-r.top)+'px'; };
-    const end=()=>{ document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',end);
+    const end=()=>{ el.onpointercancel=null;document.removeEventListener('pointermove',move); document.removeEventListener('pointerup',end);
       const er=el.getBoundingClientRect(), zr=zone.getBoundingClientRect();
       const over=er.left<zr.right && er.right>zr.left && er.top<zr.bottom+20 && er.bottom>zr.top-20;
       if(over) resolveTeeth(id); };
@@ -1833,7 +1838,7 @@ function solveSurface(){
 }
 /* 通用拖放：把 el 拖到某個 zone 上，命中就 onHit(zone) */
 function dragDrop(el, getZones, onHit){
-  const start=(e)=>{ e.preventDefault();
+  const start=(e)=>{ e.preventDefault();el.setPointerCapture(e.pointerId);
     const r0=el.getBoundingClientRect(); const w=r0.width, h=r0.height;
     const sx=e.clientX, sy=e.clientY;
     let float=null; const zones=getZones();
@@ -1847,10 +1852,10 @@ function dragDrop(el, getZones, onHit){
       ensureFloat();
       float.style.left=(ev.clientX-w/2)+'px'; float.style.top=(ev.clientY-h/2)+'px';
       zones.forEach(z=>{ z.el.classList.toggle('dropok', inside(ev,z.el.getBoundingClientRect())); }); };
-    const up=(ev)=>{ document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up);
+    const up=(ev)=>{ el.onpointercancel=null;document.removeEventListener('pointermove',mv); document.removeEventListener('pointerup',up);
       if(float) float.remove(); el.classList.remove('dragging'); zones.forEach(z=>z.el.classList.remove('dropok'));
-      if(float){ const hit=zones.find(z=>inside(ev,z.el.getBoundingClientRect())); if(hit) onHit(hit); } };
-    document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up);
+      if(float&&ev.type!=='pointercancel'){ const hit=zones.find(z=>inside(ev,z.el.getBoundingClientRect())); if(hit) onHit(hit); } };
+    el.onpointercancel=up;document.addEventListener('pointermove',mv); document.addEventListener('pointerup',up);
   };
   el.addEventListener('pointerdown',start);
 }

@@ -60,7 +60,7 @@ function panelScroll(container,button){
 }
 function layoutGames(){
  const main=document.getElementById('main')||document.querySelector('.app>main');if(!main)return;
- const runner=main.querySelector(':scope>.runner');if(runner){const h=runner.querySelector('.rhint');if(h){const text=runner.classList.contains('back')?'按 ◀ ▶ 換跑道；按 ⤴ 跳。':'按 ⤴ 跳，躲開障礙物。';if(h.textContent!==text)h.textContent=text}}
+ const runner=main.querySelector(':scope>.runner');if(runner){const h=runner.querySelector('.rhint');if(h){const text=runner.classList.contains('back')?'按 ◀ ▶ 換跑道；按 ⤴ 跳。':'按 ⤴ 跳，躲開障礙物。';const base=h.cloneNode(true);base.querySelectorAll("rt").forEach(n=>n.remove());if(base.textContent!==text)h.textContent=text}}
  if(main.querySelector('.rpg-wrap'))return;
  let stack=main.querySelector(':scope>.stack')||main.querySelector(':scope>.notebook')||main.querySelector(':scope>#mini');
  if(!stack&&!main.querySelector('.scene-stage')&&[...main.children].some(e=>e.matches('.stage'))){stack=document.createElement('div');stack.className='stack';stack.append(...main.childNodes);main.append(stack)}
@@ -251,7 +251,10 @@ const downs=new Map();
 addEventListener('pointerdown',e=>downs.set(e.pointerId,e),true);
 addEventListener('pointerup',e=>downs.delete(e.pointerId),true);
 addEventListener('pointercancel',e=>{
-  const d=downs.get(e.pointerId);downs.delete(e.pointerId);if(!d||d.target.closest?.('.scene-stage,.mdw-puzzle-tray')||typeof (d.target.closest?.('button,[role=button]')||d.target).onpointercancel==='function')return;
+  const d=downs.get(e.pointerId);downs.delete(e.pointerId);if(!d||d.target.closest?.('.scene-stage,.mdw-puzzle-tray'))return;
+  // A board may own cancellation on an ancestor of the touched image/piece.
+  // Let that handler restore its gesture; synthesizing pointerup would commit it.
+  for(let node=d.target;node;node=node.parentElement)if(typeof node.onpointercancel==='function')return;
   const o={bubbles:true,cancelable:true,composed:true,pointerId:e.pointerId,pointerType:e.pointerType,isPrimary:e.isPrimary,clientX:e.clientX||d.clientX,clientY:e.clientY||d.clientY,button:0,buttons:0};
   const t=document.elementFromPoint(o.clientX,o.clientY)||d.target||document;
   try{t.dispatchEvent(new PointerEvent('pointerup',o))}catch(err){}
@@ -1342,8 +1345,8 @@ riddle(el,st){
       <p class="lto">致 毛豆丸偵探社：</p><p class="lq">${st.q}</p><p class="lfrom">—— 一位神秘人</p></div>
     <p class="hint" id="rh"></p><div class="opts">${sh.map(o=>`<button class="opt">${o}</button>`).join('')}</div><p class="hint">灰盒版用文字選項，正式版會換成圖片。</p></div>`;
   el.querySelector('#say').onclick=()=>{try{const u=new SpeechSynthesisUtterance(st.q);u.lang='zh-TW';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
-  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
-    if(b.textContent===st.ans){b.classList.add('right');sfx('ok');stamp('答對了');setTimeout(()=>done(st.after),700)}
+  el.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{
+    if(sh[i]===st.ans){b.classList.add('right');sfx('ok');stamp('答對了');setTimeout(()=>done(st.after),700)}
     else{sfx('no');b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
   });
   setHelp('卡住了',()=>{el.querySelector('#rh').textContent='毛大哥：'+st.hint});
@@ -1710,9 +1713,9 @@ lifeRun(el,st){
 /* 陪伴的話：每一輪選一句最能陪伴球球的話；選到不適合的，溫柔說明為什麼，再選一次 */
 words(el,st){return wrap(el,st,()=>BLOCKS.wordsRun(el,st))},
 wordsRun(el,st){
-  const E=easy(),bg=A('words_c7_bg'),card=A('words_c7_card');let ri=0,alive=true,hearts=0;
+  const E=easy(),bg=A('words_c7_bg'),card=A('words_c7_card');let ri=0,alive=true,hearts=0,goodKey=0;
   function round(msg){
-    const r=st.rounds[ri],opts=shuffle([{...r.good,ok:true},...shuffle(r.bad).slice(0,E?1:2)]);
+    const r=st.rounds[ri],opts=shuffle([{...r.good,ok:true},...shuffle(r.bad).slice(0,E?1:2)]);goodKey=opts.findIndex(o=>o.ok);
     el.innerHTML=`<div class="stack"><div class="row"><b>第 ${ri+1} / ${st.rounds.length} 句</b><span style="flex:1"></span><span class="hearts7" aria-label="陪伴">${st.rounds.map((_,k)=>`<i class="${k<hearts?'on':''}">${A('words_c7_heart')?img('words_c7_heart'):'♥'}</i>`).join('')}</span></div>
       <div class="yard7 ${bg?'pic':''}" style="${bg?`background-image:url('${bg}')`:''}"><div class="qq7">${img('res_bear')||'🐻'}</div><div class="say7" id="sy">${msg||r.q}</div></div>
       <div class="wcards7">${opts.map((o,k)=>`<button class="wc7" data-k="${k}">${card?`<span class="wico7">${img('words_c7_card')}</span>`:'<span class="wico7">💬</span>'}<span class="wt7">「${o.t}」</span></button>`).join('')}</div>
@@ -1725,7 +1728,7 @@ wordsRun(el,st){
       el.querySelector('#sy').textContent=o.r;wh.className='acoach good';wh.textContent='豆小弟說：「'+o.t+'」';
       setTimeout(()=>{if(!alive)return;ri++;ri<st.rounds.length?round():(setHelp(null),done(st.after))},2600)});
   }
-  setHelp('卡住了',()=>{const r=st.rounds[ri],b=[...el.querySelectorAll('.wc7')].find(x=>x.querySelector('.wt7').textContent===`「${r.good.t}」`);hlEl(b);const wh=el.querySelector('#wh');wh.className='acoach';wh.textContent='丸小姐：想想看，如果你是球球，聽到哪一句會覺得有人陪著你？'});
+  setHelp('卡住了',()=>{const r=st.rounds[ri],b=el.querySelector(`.wc7[data-k="${goodKey}"]`);hlEl(b);const wh=el.querySelector('#wh');wh.className='acoach';wh.textContent='丸小姐：想想看，如果你是球球，聽到哪一句會覺得有人陪著你？'});
   round();
   return()=>{alive=false};
 },
