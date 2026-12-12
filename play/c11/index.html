@@ -1020,7 +1020,9 @@ details.dev select{background:var(--panel);color:var(--ink);border:1px solid var
 .pstack7{justify-content:safe center;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 .pnote{padding-top:0;flex:none}
 .pimg7{margin:0 -16px 12px;height:clamp(72px,19vh,200px);overflow:hidden;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:2px solid var(--line)}
-.pimg7 img{width:100%;height:100%;object-fit:cover;display:block}
+/* 開場插圖完整呈現，避免橫向畫面裁掉人物。 */
+.pimg7:has(img){height:clamp(160px,38dvh,420px);background:var(--panel2)}
+.pimg7 img{width:100%;height:100%;object-fit:contain;display:block}
 .pimg7.ph7{display:grid;place-items:center;background:linear-gradient(#fbe3c4,#f6d0a5);font-size:64px}
 /* 第八案（上）：說到做到、送投票通知、可以還是不可以、秘密投票 */
 .ph8.hl,.nope8.hl,.rbtn8.hl{animation:pulse6 .5s 3;box-shadow:0 0 0 4px #ffd34d}
