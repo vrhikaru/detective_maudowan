@@ -1398,6 +1398,17 @@ button.it10:focus-visible{outline:3px solid var(--moon)}
 .sirc11 .play11{font-size:13px;font-weight:800;color:var(--dou)}
 .sirc11.did11{border-color:var(--dou)}.sirc11.right{border-color:var(--ok);background:#e8f6ee}
 .sirc11:disabled{opacity:.55;cursor:default}
+/* 橫向警報教學：圖片、範例在上，說明與按鈕在下。 */
+@media (orientation:landscape) and (min-height:561px){
+ .mdw-play-spread:has(.sir11){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(140px,1fr) auto auto auto auto}
+ .mdw-play-spread:has(.sir11)>.mdw-play-board{grid-row:1}
+ .mdw-play-spread:has(.sir11)>.mdw-play-aside,.mdw-play-spread:has(.sir11) .mdw-play-instructions{display:contents}
+ .mdw-play-spread:has(.sir11) .sircards11{grid-row:2}
+ .mdw-play-spread:has(.sir11) .acoach{grid-row:3;order:0;min-height:0;margin:0!important}
+ .mdw-play-spread:has(.sir11) #sgo,.mdw-play-spread:has(.sir11) #again{grid-row:4}
+ .mdw-play-spread:has(.sir11) .mdw-panel-scroll{display:none!important}
+}
+
 
 /* 真假公告 */
 .desk11{aspect-ratio:16/10;background-color:#c99a66;display:flex;gap:4%;align-items:center;justify-content:center;padding:4% 4%}
