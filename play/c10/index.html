@@ -100,11 +100,20 @@ function layoutGames(){
     board.querySelectorAll('button').forEach(target=>{const label=clean(target.innerHTML);if(!label)return;const button=document.createElement('button');button.type='button';button.textContent=label;button.onclick=()=>target.click();list.append(button)});
     if(list.children.length)content.append(list);
    }
+   const targets=[...board.querySelectorAll('.eqs10,.yd10,.zn11,.fz11')].filter(target=>target.matches('.fz11')||target.querySelector(':scope>.lbl10,:scope>.lbl11'));
+   if(targets.length){
+    board.classList.add('mdw-numbered-board');const legend=document.createElement('div');legend.className='mdw-target-legend';legend.setAttribute('aria-label','圖中編號與點選項目');
+    targets.forEach((target,i)=>{target.dataset.mdwTarget=String(i+1);const badge=document.createElement('span');badge.className='mdw-target-number';badge.textContent=String(i+1);target.append(badge);
+     const button=document.createElement('button');button.type='button';const label=target.matches('.fz11')?'公告區域 '+(i+1):target.getAttribute('aria-label')||('位置 '+(i+1));button.textContent=(i+1)+'・'+label;
+     button.mdwTarget=target;button.onclick=()=>{if(target.isConnected&&!target.disabled&&target.getBoundingClientRect().height>0)target.click()};legend.append(button)});
+    content.append(legend);
+   }
    aside.append(content,more);stack.classList.add('mdw-play-spread');stack.replaceChildren(left,aside);panelScroll(content,more);
    // Canvas games already listen for resize and measure their own touch coordinates.
    dispatchEvent(new Event('resize'));
   }
  }
+ main.querySelectorAll('.mdw-target-legend button').forEach(button=>{const target=button.mdwTarget;button.disabled=!target?.isConnected||target.disabled||target.getBoundingClientRect().height===0||getComputedStyle(target).pointerEvents==='none'});
  let scroll=document.getElementById('mdwMainScroll');
  if(!scroll){scroll=document.createElement('div');scroll.id='mdwMainScroll';scroll.className='mdw-main-scroll';main.after(scroll);panelScroll(main,scroll)}
  scroll.mdwPaint?.();paintFeedback();
@@ -467,7 +476,6 @@ window.MDW_READING={get fullText(){return true},get book(){return bookState}};
 })();
 </script>
 <!--MDW_COMMON:js-end-->
-
 <script type="application/json" id="mdw-slots">["char_wan", "char_dou", "char_mao", "cut_agency", "cut_team", "bg_map", "map_hq", "map_house", "bgm_title", "bgm_open", "bgm_urgent", "bgm_mystery", "bgm_search", "bgm_think", "bgm_tension", "bgm_ending", "jingle_solve", "sting_twist", "sfx_stamp", "sfx_ok", "sfx_no", "sfx_warn", "susp_leopardcat", "npc_grancat", "npc_duck", "res_turtle", "susp_rabbit", "res_bear", "npc_xiong", "res_owl", "susp_bat", "susp_civet", "npc_hare", "susp_hedgehog", "clue_c10_missing", "clue_c10_fur", "clue_c10_paw", "clue_c10_night", "clue_c10_typhoon", "eq_c10_bg", "eq_c10_table", "eq_c10_lantern", "eq_c10_glass", "eq_c10_boxes", "eq_c10_door", "eq_c10_drop", "eq_c10_cover", "eq_c10_hold", "eq_c10_pose_stand", "eq_c10_pose_drop", "eq_c10_pose_cover", "eq_c10_pose_hold", "diff_c10_shelf", "diff_c10_flashlight", "diff_c10_whistle", "diff_c10_blanket", "diff_c10_warmer", "diff_c10_water", "diff_c10_biscuit", "diff_c10_kit", "diff_c10_radio", "diff_c10_raincoat", "aid_c10_knee", "aid_c10_adult", "aid_c10_cleanwater", "aid_c10_gauze", "aid_c10_bandaid", "aid_c10_mud", "aid_c10_toothpaste", "aid_c10_rag", "tel_c10_scene", "tel_c10_phone", "tel_c10_headset", "tel_c10_wait", "map_c10_hillhouse", "ty_c10_yard", "ty_c10_pot", "ty_c10_chair", "ty_c10_laundry", "ty_c10_bucket", "ty_c10_torch_check", "ty_c10_waterjug", "ty_c10_river", "ty_c10_waves", "ty_c10_outside", "pack_c10_bag", "pack_c10_medicine", "pack_c10_copy", "pack_c10_coins", "pack_c10_mask", "pack_c10_toy", "pack_c10_console", "pack_c10_cake", "card_c10_card", "cut_c10_market_open", "cut_c10_duck_open", "cut_c10_quake_cups", "cut_c10_quake_mao", "cut_c10_quake_table", "cut_c10_quake_after", "cut_c10_duck_announce", "cut_c10_radio", "cut_c10_manman_store", "cut_c10_knock", "cut_c10_manman_alarm", "cut_c10_go", "cut_c10_store_mess", "cut_c10_wan_photo", "cut_c10_wan_found", "cut_c10_mao_think", "cut_c10_square_booths", "cut_c10_prank", "cut_c10_tiaotiao_laugh", "cut_c10_qiuqiu_fall", "cut_c10_qiuqiu_cry", "cut_c10_wan_firstaid", "cut_c10_mao_tiaotiao", "cut_c10_tiaotiao_sorry", "cut_c10_119_booth", "cut_c10_dou_phone", "cut_c10_registry", "cut_c10_registry_done", "cut_c10_hill_house", "cut_c10_banban_packing", "cut_c10_banban_confess", "cut_c10_gran_hug", "cut_c10_mao_help", "cut_c10_card", "cut_c10_return", "cut_c10_manman_forgive", "cut_c10_checklist", "cut_c10_fact_quake", "cut_c10_fact_bag", "cut_c10_teaser", "bgm_c10_drill", "sfx_c10_shake"]</script>
 <style>
 /* 系列共用的手帳風介面（跟第一案一樣：奶油底、白卡片、棕色細框）；夜晚只畫在場景框裡。手機直式一欄，上方月亮進度、下方求救按鈕 */
@@ -2389,8 +2397,7 @@ $('#nb').onclick=()=>overlay(`<div class="panel"><b>線索簿（${S.clues.size}�
 window.claude?.hot?.snapshot?.(()=>({i:S.i,clues:[...S.clues],diff:S.diff}));
 function start(d){if(d&&typeof d.i==='number'){S.i=d.i;(d.clues||[]).forEach(c=>S.clues.add(c));setDiff(d.diff||'easy')}else setDiff('easy');updateNb();go(S.i)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
-</script>
-<!--MDW_COMMON:css-start-->
+</script><!--MDW_COMMON:css-start-->
 <!-- 毛豆丸共用層（tools/mdw-common/mdw-common.html，用 apply.py 塞進每一案；不要在遊戲檔裡直接改這一段）
      1. 自適應：手機橫放改成左右兩欄；平板直接打開時整頁放大
      2. 觸控：拖曳元件禁止被當成捲動、pointercancel 當放開處理、長按按鈕不跳出選單
@@ -2571,14 +2578,20 @@ body.mdw-child-mode>.app{display:flex!important;flex-direction:column;max-width:
 .mdw-book:has(.rpg-top:empty)>.rpg-box,.mdw-book:has(.rpg-top:empty)>.rpg-hint{grid-column:1!important}
 .mdw-reading-tools .mdw-screen{font-weight:700;white-space:nowrap}
 
-/* 小遊戲左右頁：左邊操作，右邊提示與大按鈕。 */
-.mdw-play-spread{display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(185px,1fr);gap:10px!important;height:100%;min-height:0!important;box-sizing:border-box;flex:1!important}
+/* 小遊戲上下排列：操作圖在上，提示與大按鈕在下。短螢幕可在主區捲動。 */
+.mdw-play-spread{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(150px,1fr) minmax(120px,.5fr);gap:10px!important;height:100%;min-height:0!important;box-sizing:border-box;flex:1!important}
 .mdw-play-board{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size;overflow:visible;position:relative}
 .mdw-play-board>.mdw-fit-board{flex:none!important;min-width:0!important;min-height:0!important;width:min(100cqw,calc(100cqh * var(--mdw-board-ratio)))!important;height:min(100cqh,calc(100cqw / var(--mdw-board-ratio)))!important;max-width:100%;max-height:100%;box-sizing:border-box;margin:0!important}
 .mdw-play-aside{min-width:0;min-height:0;display:flex;flex-direction:column;gap:6px}
 .mdw-play-instructions{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:4px;scroll-padding:5px;box-sizing:border-box}
 .mdw-play-instructions>*{flex-shrink:0;min-width:0;box-sizing:border-box}
 .mdw-play-instructions>.hint,.mdw-play-instructions>.acoach{order:-1;margin:0!important}
+.mdw-numbered-board [data-mdw-target]>.lbl10,.mdw-numbered-board [data-mdw-target]>.lbl11{display:none!important}
+.mdw-numbered-board .fz11{min-width:0!important;min-height:0!important}
+.mdw-target-number{position:absolute;left:0;top:0;display:grid;place-items:center;min-width:18px;height:18px;padding:1px;border:1px solid #fff;border-radius:50%;background:#71452d;color:#fff;font:800 12px/1 sans-serif;pointer-events:none;z-index:8}
+.mdw-target-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.mdw-target-legend button{min-width:0;min-height:44px!important;white-space:normal;overflow-wrap:anywhere;border:2px solid #d9b98a;border-radius:10px;background:#fff8ef;color:#3a2e2a;font:700 16px/1.5 -apple-system,"Microsoft JhengHei",sans-serif;padding:6px;text-align:left}
+.mdw-target-legend button:disabled{opacity:.45}
 .mdw-panel-scroll,.mdw-main-scroll{height:44px;min-height:44px;flex:none;display:flex;gap:8px;box-sizing:border-box}
 .mdw-panel-scroll[hidden],.mdw-main-scroll[hidden]{display:none!important}
 .mdw-scroll-nav button{height:44px;min-height:44px!important;min-width:64px;flex:1;box-sizing:border-box;border:2px solid #b48b60;border-radius:12px;background:#fff3d8;color:#633a20;font:800 18px/1.2 -apple-system,"Microsoft JhengHei",sans-serif;padding:5px 10px;cursor:pointer;white-space:nowrap}
@@ -2730,5 +2743,11 @@ body:not(.mdw-story-mode) .mdw-style-control{display:none}
 #main:has(>.scene-stage){grid-template-rows:auto auto minmax(0,1fr) 66px}
 @media(orientation:landscape){#main:has(>.scene-stage){grid-template-rows:auto minmax(0,1fr) 66px!important}#main>.scene-stage{min-height:0!important}}
 @media(orientation:landscape) and (max-height:340px){.mdw-child-mode #main>.say.rpgd>.say-face{display:none}.mdw-child-mode #main>.say.rpgd>.say-body{grid-column:1/-1}}
+@media(orientation:landscape){
+ #main:has(>.scene-stage){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(150px,1fr) auto!important}
+ #main:has(>.scene-stage)>.scene-h{grid-column:1;grid-row:1}
+ #main>.scene-stage{grid-column:1!important;grid-row:2!important;min-height:150px!important}
+ #main:has(>.scene-stage)>.say{grid-column:1!important;grid-row:3!important;max-height:160px;min-height:66px}
+}
 </style>
 <!--MDW_COMMON:css-end-->
