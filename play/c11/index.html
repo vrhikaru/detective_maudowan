@@ -1554,8 +1554,8 @@ const CASE={no:'第九案（下）',next:'下一案：第十案《聖誕願望�
  {type:'seek',title:'找避難標誌',t:{d:0,h:10},bgm:['bgm_search'],who:'丸',
   intro:[{s:'丸',t:'那我們先上街，把可以避難的地方找出來。',img:'cut_c11_wan_street'}],
   howTo:{goal:'在整條街上找出貼著黃色避難標誌的地方',steps:['手指左右滑（電腦用滑鼠拖），看看整條街','黃色的避難標誌上，畫著往下走樓梯的人','黃黃的不一定是避難標誌，看仔細！','找不到就按右下角「卡住了」']},
-  targets:[{n:'麵包店的地下室',x:11.8,y:78,say:'麵包店旁邊的地下室，門口貼著避難標誌！'},{n:'粉紅屋的地下室',x:91,y:78,say:'粉紅屋前面的樓梯通到地下室，入口旁有避難標誌。'},
-    {n:'水果店的地下室',x:39,y:78,hard:true,say:'水果店前面的樓梯也通到地下室！'},{n:'黃門房子的地下室',x:73,y:78,hard:true,say:'黃色門房子底下也有地下室喔。'}],
+  targets:[{n:'麵包店的地下室',x:8.4,y:79,say:'麵包店旁邊的地下室，門口貼著避難標誌！'},{n:'粉紅屋的地下室',x:88.6,y:79,say:'粉紅屋前面的樓梯通到地下室，入口旁有避難標誌。'},
+    {n:'水果店的地下室',x:35.5,y:79,hard:true,say:'水果店前面的樓梯也通到地下室！'},{n:'黃門房子的地下室',x:70.2,y:79,hard:true,say:'黃色門房子底下也有地下室喔。'}],
   decoys:[{n:'檸檬招牌',img:'seek_c11_lemon',e:'🍋',say:'那是水果店的檸檬招牌，上面沒有走樓梯的人。'},
     {n:'地滑警告牌',img:'seek_c11_wetfloor',e:'⚠️',say:'那是「小心地滑」的牌子，不是避難標誌。'},
     {n:'公車站牌',img:'seek_c11_busstop',e:'🚏',say:'黃黃圓圓的，是公車站牌。'},
@@ -2179,28 +2179,28 @@ seekRun(el,st){
   const SZ=E?5.5:4.5;
   const tg=st.targets.filter(t=>E?!t.hard:true).map((t,i)=>({...t,i,got:false}));
   // 依街景的實際位置配置，避免把路牌放到屋頂、人物放到樓梯入口。
-  const decoySpots=[{k:0,x:44.5,y:57},{k:1,x:22,y:84},{k:2,x:53.5,y:65},{k:3,x:44,y:76},
+  const decoySpots=[{k:0,x:44.5,y:57},{k:1,x:22,y:84},{k:2,x:56.2,y:76,w:14.4,h:18},{k:3,x:44,y:76},
     {k:1,x:65,y:85},{k:0,x:36,y:58}];
-  const decoys=decoySpots.slice(0,E?4:6).map(d=>({...st.decoys[d.k],x:d.x,y:d.y,rot:0}));
+  const decoys=decoySpots.slice(0,E?4:6).map(d=>({...st.decoys[d.k],x:d.x,y:d.y,w:d.w||SZ,h:d.h||SZ,rot:0}));
   const CROWD=['🐻','🐢','🐇','🐿️','🐸','🦛','🦔'],resImg=st.crowdImg.filter(id=>A(id));
   const crowdSpots=[{x:5,y:86,s:9},{x:23,y:86,s:9.5},{x:32,y:87,s:8},
     {x:47,y:86,s:8.5},{x:62,y:87,s:9},{x:82,y:86,s:9.5},{x:97,y:87,s:8}];
   const crowd=crowdSpots.slice(0,E?5:7).map((c,i)=>({...c,e:CROWD[i%CROWD.length],im:resImg.length?resImg[i%resImg.length]:null,flip:i%2===1}));
   const bg=A('seek_c11_street')||A('bg_set_street');
-  const SIGN='<svg viewBox="0 0 40 30"><rect x="1.5" y="1.5" width="37" height="27" rx="3" fill="#ffd400" stroke="#3a2e2a" stroke-width="2"/><path d="M6 23h6v-4h6v-4h6v-4h6v-4h4" fill="none" stroke="#3a2e2a" stroke-width="2.4"/><circle cx="15" cy="9" r="2.4" fill="#3a2e2a"/><path d="M15 12l-2 6M15 12l3 4" stroke="#3a2e2a" stroke-width="2" stroke-linecap="round"/></svg>';
+  const SIGN='<svg viewBox="0 0 40 30" aria-label="往下走樓梯的避難標誌"><rect x="1.5" y="1.5" width="37" height="27" rx="3" fill="#ffd400" stroke="#3a2e2a" stroke-width="2"/><path d="M5 12h7v4h7v4h7v4h9" fill="none" stroke="#3a2e2a" stroke-width="2"/><circle cx="10" cy="5.5" r="2" fill="#3a2e2a"/><path d="M10 8l4 4-3 4m3-4l5 3m-6-5l5-1" fill="none" stroke="#3a2e2a" stroke-width="2" stroke-linecap="round"/><path d="M24 5l9 9m-5 0h5V9" fill="none" stroke="#3a2e2a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   el.innerHTML=`<div class="stack">
     <div class="seekbar" id="sbar"></div>
     <div class="seekwrap" id="sw"><div class="seekscene ${bg?'hasbg':''} sk11" id="ss" style="${bg?`background-image:url('${bg}')`:''}">
       ${bg?'':'<div class="sk-sky"></div><div class="sk-houses"></div><div class="sk-road"></div>'}
-      ${decoys.map((d,k)=>`<button class="si dec" data-d="${k}" style="left:${d.x}%;top:${d.y}%;width:${SZ}cqh;height:${SZ}cqh;font-size:${SZ*.82}cqh;transform:translate(-50%,-50%) rotate(${d.rot}deg)" aria-label="${d.n}">${A(d.img)?img(d.img):d.e}</button>`).join('')}
-      ${tg.map(t=>`<button class="si tgt" data-t="${t.i}" style="left:${t.x}%;top:${t.y}%;width:${SZ*1.15}cqh;height:${SZ}cqh;transform:translate(-50%,-50%)" aria-label="黃色的標誌">${A('seek_c11_shelter')?img('seek_c11_shelter'):SIGN}</button>`).join('')}
+      ${decoys.map((d,k)=>`<button class="si dec" data-d="${k}" style="left:${d.x}%;top:${d.y}%;width:${d.w}cqh;height:${d.h}cqh;font-size:${SZ*.82}cqh;transform:translate(-50%,-50%) rotate(${d.rot}deg)" aria-label="${d.n}">${A(d.img)?img(d.img):d.e}</button>`).join('')}
+      ${tg.map(t=>`<button class="si tgt" data-t="${t.i}" style="left:${t.x}%;top:${t.y}%;width:${SZ*1.15}cqh;height:${SZ}cqh;transform:translate(-50%,-50%)" aria-label="黃色的標誌">${SIGN}</button>`).join('')}
       ${crowd.map(c=>`<span class="sc2" style="left:${c.x}%;top:${c.y}%;font-size:${c.s*.8}cqh;transform:translate(-50%,-100%)${c.flip?' scaleX(-1)':''}">${c.im?`<img src="${A(c.im)}" alt="" style="height:${c.s}cqh">`:c.e}</span>`).join('')}
       <div class="sring" id="sring" hidden></div>
     </div></div>
     <p class="hint" id="sh">👈 手指左右滑，看看整條街 👉　點一下黃色的避難標誌</p></div>`;
   const sw=el.querySelector('#sw'),ss=el.querySelector('#ss'),sh=el.querySelector('#sh'),ring=el.querySelector('#sring');
   const got=()=>tg.filter(t=>t.got).length;
-  function bar(){el.querySelector('#sbar').innerHTML=`<b>要找：</b><span class="sneed ${got()===tg.length?'ok':''}"><i>${A('seek_c11_shelter')?img('seek_c11_shelter'):SIGN}</i>避難標誌 ${got()} / ${tg.length}</span>${tg.filter(t=>t.got).map(t=>`<span class="sneed ok">✓ ${t.n}</span>`).join('')}`}
+  function bar(){el.querySelector('#sbar').innerHTML=`<b>要找：</b><span class="sneed ${got()===tg.length?'ok':''}"><i>${SIGN}</i>避難標誌 ${got()} / ${tg.length}</span>${tg.filter(t=>t.got).map(t=>`<span class="sneed ok">✓ ${t.n}</span>`).join('')}`}
   bar();
   let drag=null,moved=false;
   sw.onpointerdown=e=>{moved=false;if(e.pointerType!=='mouse')return;drag={x:e.clientX,s:sw.scrollLeft}};
