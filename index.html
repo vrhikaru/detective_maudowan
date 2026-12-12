@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <meta property="og:title" content="毛豆丸偵探社">
 <meta property="og:description" content="一個人破不了的案，三個一起破。給孩子一起玩的偵探遊戲。">
-<meta property="og:image" content="assets/hero.jpg">
+<meta property="og:image" content="https://vrhikaru.github.io/detective_maudowan/assets/hero.jpg?v=20261213"><meta property="og:url" content="https://vrhikaru.github.io/detective_maudowan/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://vrhikaru.github.io/detective_maudowan/assets/hero.jpg?v=20261213">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
@@ -148,7 +148,18 @@ dialog input{font:inherit; font-size:22px; width:100%; padding:8px 12px; border:
 dialog .row{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
 dialog .err{color:var(--stamp); font-weight:700; min-height:1.4em; margin:6px 0 0}
 dialog .go-link{display:none; word-break:break-all}
-</style>
+
+/* 2026-12-13: casebook identity refresh */
+.hero{background:radial-gradient(ellipse at 90% 10%,#e6f0ed 0,transparent 50%),linear-gradient(#fffaf0,#fff4e5)}
+.hero .art,.hero figure{border-radius:28px;box-shadow:8px 10px 0 #dfc69e55}
+.bar{border-bottom:2px solid #e3d0ae}.logo img{width:44px;height:44px;border-radius:13px;box-shadow:0 2px 0 #d9b379}
+.kicker{border:1px dashed #9c7246;background:#f2dfb9;padding:6px 14px;letter-spacing:.1em}
+.btn{border-radius:14px;min-height:48px;box-shadow:0 4px 0 #57382425}.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #57382425}
+.case,.case-card{border-radius:18px;border-color:#d4c0a3;box-shadow:0 5px 18px #734c2210}
+.hero img{border-radius:22px}.team .card,.member{border-radius:18px}
+@media(max-width:600px){.hero{padding-top:30px}.logo img{width:38px;height:38px}.hero h1{font-size:44px}}
+
+.studio-origin{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12px;line-height:1.8;margin-top:15px;color:inherit;opacity:.85}.studio-origin a{color:inherit;text-underline-offset:4px}.studio-identity{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 auto 12px;font-size:12px;letter-spacing:2px;color:inherit}.studio-identity img{width:40px;height:40px}.studio-origin a:focus-visible{outline:2px solid currentColor;outline-offset:3px}</style>
 </head>
 <body>
 <header class="bar">
@@ -243,7 +254,7 @@ dialog .go-link{display:none; word-break:break-all}
     <span>聯絡我們：<a class="mail" id="mail" href="mailto:douwanmao@gmail.com">douwanmao@gmail.com</a></span>
     <p class="legal">《毛豆丸偵探社》的故事、角色、美術、音樂與程式皆屬毛豆丸工作室所有。歡迎在家裡或教室裡免費使用；未經同意，請勿轉載、改作或用於商業用途。</p>
   </div>
-</footer>
+<div class="studio-origin"><a href="https://maudowan.web.app" target="_blank" rel="noopener noreferrer">毛豆丸工作室</a><span>·</span><a href="https://maudowan.web.app/privacy/detective" target="_blank" rel="noopener noreferrer">隱私權</a><span>·</span><a href="https://maudowan.web.app/delete-account/detective" target="_blank" rel="noopener noreferrer">資料刪除</a></div></footer>
 
 <dialog id="caseDlg" class="casedlg" aria-label="案件介紹"><button class="x" id="caseDlgX" aria-label="關閉">✕</button><div id="caseDlgBody"></div></dialog>
 <dialog id="gate" aria-labelledby="gateTitle">
