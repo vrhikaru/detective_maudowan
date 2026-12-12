@@ -1358,6 +1358,11 @@ button.it10:focus-visible{outline:3px solid var(--moon)}
 .seekscene{position:relative;height:100%;background:#cfe3ef;background-size:auto 100%;background-repeat:repeat-x}
 .seekscene.sk11{container-type:size;width:auto;aspect-ratio:21/9;background-size:100% 100%;background-repeat:no-repeat}
 .seekscene.sk11:not(.hasbg){aspect-ratio:auto;width:260%}
+/* 平板橫向：長街在上方放大，提示置於下方，保留水平滑動。 */
+@media (orientation:landscape) and (min-height:561px){
+ .mdw-play-spread:has(.sk11){grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(180px,1fr) minmax(110px,.32fr)}
+ .mdw-play-spread:has(.sk11)>.mdw-play-board>.seekwrap{width:100%!important;height:100%!important}
+}
 .sk11 button.si{min-height:0!important;min-width:0!important}   /* 跟著背景縮放，不套共用層的 44px 最小按鈕 */
 .sk11 .si::before{content:"";position:absolute;inset:-1.5cqh}   /* 點的範圍比圖大一圈 */
 .sk-sky{position:absolute;inset:0 0 62% 0;background:linear-gradient(#9fd3f5,#e4f4fc)}
