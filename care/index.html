@@ -70,6 +70,11 @@ dialog::backdrop{background:rgba(40,25,20,.55)}
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .btn.go{background:var(--green);color:#fff}
 .btn.done{background:#f2e6cf;color:var(--muted)}
+.cardbox{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border:2px dashed var(--line);border-radius:16px;padding:10px}
+.cardbox .k{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.cardbox img{width:min(46vw,170px);aspect-ratio:9/16;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.18);background:#f6ecdc}
+.cardbox .row{justify-content:center}
+.cardbox .btn{font-size:14px;padding:7px 12px}
 .foot{margin-top:24px;text-align:center;font-size:13px;color:var(--muted)}
 </style>
 </head>
@@ -96,13 +101,13 @@ const WHO={
   fu:{n:'福氣',c:'#d39a2c',img:'img/susp_bat.webp'},
   tiao:{n:'跳跳',c:'#c9a0a0',img:'img/susp_rabbit.webp'}};
 const DAYS=[
-  {d:19,c:'#c0392b',who:'ding',say:'謝謝你們發現我。原來，有人問一句「你還好嗎？」心裡會暖暖的。',task:'問一個家人或朋友：「你今天好嗎？」然後安靜地聽他說完。'},
-  {d:20,c:'#2f7d4f',who:'dou',say:'我最會擊掌了！啪！有時候一個擁抱，比說很多話還有用喔。',task:'找一個人，給他一個擁抱或擊掌，跟他說：「有你真好！」'},
-  {d:21,c:'#3f9bd8',who:'wan',say:'我做了一張小卡片給叮噹。卡片不用畫得很漂亮，用心就好。',task:'畫一張小卡片，送給一個你想謝謝的人。'},
-  {d:22,c:'#e8823c',who:'mao',say:'心裡很重的時候，不用一個人扛著。說給信任的大人聽，就是很勇敢的事。',task:'想一想：難過的時候，你會想告訴哪一個大人？說出他的名字，或把他畫下來。'},
-  {d:23,c:'#a07850',who:'qiu',say:'以前我都只跟熟的朋友玩。後來我發現，有人一直站在旁邊，其實很想加入。',task:'今天找一個比較安靜的朋友，問他：「要不要一起玩？」'},
-  {d:24,c:'#d39a2c',who:'fu',say:'嘘……我偷偷在叮噹家門口放了一個小禮物。不用說是誰送的也沒關係。',task:'偷偷幫別人做一件好事：幫忙收碗、整理鞋子，或留一張小紙條。'},
-  {d:25,c:'#7a3fb0',who:'tiao',say:'聖誕快樂！我的超級秘密終於可以說了！今天大家都來廣場參加聖誕派對吧！',task:'跟你身邊的人說「聖誕快樂」，再告訴他：這七天你最喜歡哪一件小事？',party:true}];
+  {d:19,q:'一句「你還好嗎？」\n就是很暖的禮物。',c:'#c0392b',who:'ding',say:'謝謝你們發現我。原來，有人問一句「你還好嗎？」心裡會暖暖的。',task:'問一個家人或朋友：「你今天好嗎？」然後安靜地聽他說完。'},
+  {d:20,q:'有你真好！',c:'#2f7d4f',who:'dou',say:'我最會擊掌了！啪！有時候一個擁抱，比說很多話還有用喔。',task:'找一個人，給他一個擁抱或擊掌，跟他說：「有你真好！」'},
+  {d:21,q:'用心畫的，\n就是最漂亮的。',c:'#3f9bd8',who:'wan',say:'我做了一張小卡片給叮噹。卡片不用畫得很漂亮，用心就好。',task:'畫一張小卡片，送給一個你想謝謝的人。'},
+  {d:22,q:'說出來，\n就是勇敢。',c:'#e8823c',who:'mao',say:'心裡很重的時候，不用一個人扛著。說給信任的大人聽，就是很勇敢的事。',task:'想一想：難過的時候，你會想告訴哪一個大人？說出他的名字，或把他畫下來。'},
+  {d:23,q:'要不要\n一起玩？',c:'#a07850',who:'qiu',say:'以前我都只跟熟的朋友玩。後來我發現，有人一直站在旁邊，其實很想加入。',task:'今天找一個比較安靜的朋友，問他：「要不要一起玩？」'},
+  {d:24,q:'悄悄的好事，\n也會發光。',c:'#d39a2c',who:'fu',say:'嘘……我偷偷在叮噹家門口放了一個小禮物。不用說是誰送的也沒關係。',task:'偷偷幫別人做一件好事：幫忙收碗、整理鞋子，或留一張小紙條。'},
+  {d:25,q:'最好的禮物，\n是大家都在一起。',c:'#7a3fb0',who:'tiao',say:'聖誕快樂！我的超級秘密終於可以說了！今天大家都來廣場參加聖誕派對吧！',task:'跟你身邊的人說「聖誕快樂」，再告訴他：這七天你最喜歡哪一件小事？',party:true}];
 const KEY='mdw-care-2026';
 const dev=location.hash==='#dev';
 let done={}; try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
@@ -135,12 +140,56 @@ function openDay(x){
       <button class="btn ${done[x.d]?'done':'go'}" id="ok">${done[x.d]?'⭐ 已經蓋章了':'✅ 我做到了！'}</button>
       ${x.party&&PARTY?`<a class="btn go" href="${PARTY}">🎄 去參加派對</a>`:''}
     </div>
+    <div class="cardbox"><span class="k">🎴 今天的關心卡</span><img id="cimg" alt="12 月 ${x.d} 日的關心卡"><div class="row"><button class="btn" id="cw">📱 存成桌布</button><button class="btn" id="cb">🔖 存成書籤</button>${navigator.canShare?'<button class="btn" id="cs">📤 分享</button>':''}</div></div>
     ${x.party&&!PARTY?'<p style="margin:0;color:var(--muted);font-size:14px">跳跳的秘密禮物是什麼？聖誕派對就快開始了！</p>':''}`;
   document.getElementById('rd').onclick=()=>speak(`${w.n}說：${x.say}。今天的關心小事：${x.task}`);
   document.getElementById('ok').onclick=e=>{ if(done[x.d]){speak('已經蓋章了');return} done[x.d]=1; try{localStorage.setItem(KEY,JSON.stringify(done))}catch(err){}
     e.currentTarget.className='btn done'; e.currentTarget.textContent='⭐ 已經蓋章了'; speak('好棒！蓋一個章！'); render(); };
   dlg.showModal();
+  makeCard(x,'wall').then(u=>{const im=document.getElementById('cimg');if(im)im.src=u});
+  document.getElementById('cw').onclick=()=>save(x,'wall');
+  document.getElementById('cb').onclick=()=>save(x,'mark');
+  const cs=document.getElementById('cs');if(cs)cs.onclick=()=>share(x);
 }
+/* 關心卡：手機桌布 1080×1920、書籤 600×1800。有 img/card_c12c_dNN.jpg（第十案工坊的卡片插圖格子）就用，沒有就用角色圖配雪花 */
+const SIZES={wall:[1080,1920],mark:[600,1800]};
+const IMG={};function loadImg(src){return IMG[src]||(IMG[src]=new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}))}
+function wrapText(c,t,maxW){const out=[];for(const para of t.split('\n')){let line='';for(const ch of para){if(c.measureText(line+ch).width>maxW&&line){out.push(line);line=ch}else line+=ch}out.push(line)}return out}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function makeCard(x,kind){
+  const [W,H]=SIZES[kind],w=WHO[x.who],cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  try{await document.fonts.load('80px Huninn','叮噹的關心卡')}catch(e){}
+  const F=n=>`${n}px Huninn, "Noto Sans TC", sans-serif`, u=W/1080;
+  c.fillStyle='#fff8ef';c.fillRect(0,0,W,H);
+  const artH=kind==='wall'?H*.56:H*.58, pad=kind==='wall'?54*u:36*u;
+  const art=await loadImg(`img/card_c12c_d${x.d}.jpg`);
+  c.save();rr(c,pad,pad,W-pad*2,artH,48*u);c.clip();
+  if(art){const r=Math.max((W-pad*2)/art.width,artH/art.height),aw=art.width*r,ah=art.height*r;c.drawImage(art,pad+(W-pad*2-aw)/2,pad+(artH-ah)/2,aw,ah)}
+  else{const g=c.createLinearGradient(0,pad,0,pad+artH);g.addColorStop(0,x.c);g.addColorStop(1,'#1f2b4a');c.fillStyle=g;c.fillRect(pad,pad,W-pad*2,artH);
+    c.fillStyle='rgba(255,255,255,.75)';let sd=x.d*97;for(let i=0;i<60;i++){sd=(sd*9301+49297)%233280;const sx=pad+(sd/233280)*(W-pad*2);sd=(sd*9301+49297)%233280;const sy=pad+(sd/233280)*artH;c.beginPath();c.arc(sx,sy,(3+i%4*2)*u,0,7);c.fill()}
+    const ch=await loadImg(w.img);if(ch){const s=Math.min((W-pad*2)*.8/ch.width,artH*.82/ch.height),cw=ch.width*s,chh=ch.height*s;c.drawImage(ch,(W-cw)/2,pad+artH-chh-24*u,cw,chh)}}
+  c.restore();c.lineWidth=8*u;c.strokeStyle='#3a2e2a';rr(c,pad,pad,W-pad*2,artH,48*u);c.stroke();
+  // 日期章
+  const bx=pad+30*u,by=pad+30*u,bw=kind==='wall'?250*u:230*u,bh=110*u;c.fillStyle=x.c;rr(c,bx,by,bw,bh,28*u);c.fill();c.lineWidth=6*u;c.stroke();
+  c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font=F(66*u);c.fillText(`12/${x.d}`,bx+bw/2,by+bh/2+4*u);
+  // 金句、署名、今天的關心小事：先算總高度，放在插圖和頁尾中間
+  const qs=(kind==='wall'?86:110)*u,ts=(kind==='wall'?40:56)*u;
+  c.font=F(qs);const ql=wrapText(c,x.q,W-pad*2-40*u);
+  c.font=`500 ${ts}px "Noto Sans TC", sans-serif`;const tl=wrapText(c,x.task,W-pad*2-60*u);
+  const hBlock=ql.length*qs*1.3+60*u+70*u+50*u+tl.length*ts*1.4, top=pad+artH, bottom=H-pad-110*u;
+  let y=top+Math.max(40*u,(bottom-top-hBlock)/2)+qs*.6;
+  c.fillStyle='#3a2e2a';c.font=F(qs);for(const l of ql){c.fillText(l,W/2,y);y+=qs*1.3}
+  c.font=F(40*u);c.fillStyle=w.c;c.fillText(`—— ${w.n}`,W/2,y);y+=60*u+40*u;
+  c.font=`900 ${34*u}px "Noto Sans TC", sans-serif`;c.fillStyle=x.c;c.fillText('今天的關心小事',W/2,y);y+=50*u+ts*.4;
+  c.font=`500 ${ts}px "Noto Sans TC", sans-serif`;c.fillStyle='#5a4a40';for(const l of tl){c.fillText(l,W/2,y);y+=ts*1.4}
+  // 頁尾
+  c.font=F(38*u);c.fillStyle='#e8823c';c.fillText('毛豆丸偵探社・叮噹的關心月曆',W/2,H-pad-60*u);
+  c.font=`500 ${26*u}px "Noto Sans TC", sans-serif`;c.fillStyle='#7d6c5f';c.fillText('vrhikaru.github.io/detective_maudowan',W/2,H-pad-14*u);
+  return cv.toDataURL('image/png');
+}
+async function save(x,kind){const a=document.createElement('a');a.href=URL.createObjectURL(await (await fetch(await makeCard(x,kind))).blob());setTimeout(()=>URL.revokeObjectURL(a.href),4000);a.download=`mdw-care-12${x.d}-${kind==='wall'?'wallpaper':'bookmark'}.png`;document.body.appendChild(a);a.click();a.remove();speak(kind==='wall'?'存成桌布了':'存成書籤了')}
+async function share(x){try{const b=await (await fetch(await makeCard(x,'wall'))).blob(),f=new File([b],`mdw-care-12${x.d}.png`,{type:'image/png'}),d={files:[f],title:'叮噹的關心月曆',text:`12/${x.d} 的關心小事：${x.task}`};
+  if(navigator.canShare&&navigator.canShare(d))await navigator.share(d);else save(x,'wall')}catch(e){}}
 document.getElementById('x').onclick=()=>{document.getElementById('dlg').close();speechSynthesis&&speechSynthesis.cancel()};
 document.getElementById('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()});
 function speak(s){try{const u=new SpeechSynthesisUtterance(s);u.lang='zh-TW';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
