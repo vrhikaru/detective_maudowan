@@ -58,7 +58,7 @@ async function loadChapters(){
   if(!/^c\d{2}$/.test(id)){ document.getElementById('welcome')?.remove();msg.textContent='找不到這個案件。'; return; }
   let ch=null;
   try{ const d=await loadChapters(); ch=(d.chapters||[]).find(c=>c.id===id); }catch(e){}
-  if(ch){ document.getElementById('t').textContent=`第 ${ch.no} 案・${ch.title}`; document.title=`${ch.title}・毛豆丸偵探社`; }
+  if(ch){ document.getElementById('t').textContent=`第 ${ch.no} 章・${ch.title}`; document.title=`${ch.title}・毛豆丸偵探社`; }
   if(ch && ch.status!=='published'){ document.getElementById('welcome')?.remove();msg.textContent='這個案件還在調查中，敬請期待！'; return; }
   const f=document.createElement('iframe');
   f.title=ch?ch.title:'遊戲'; f.allow='autoplay; fullscreen'; f.src=`play/${id}/index.html`;

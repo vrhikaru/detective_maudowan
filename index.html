@@ -312,7 +312,7 @@ function coverHTML(c, solved){ return `<div class="cover">${c.cover?`<img src="$
 function caseCard(c, solved, cls){
   const pub=c.status==='published';
   const tags=[c.minutes?`約 ${c.minutes} 分鐘`:'', c.ages?`${c.ages} 歲`:'', c.players?`${c.players}`:''].filter(Boolean);
-  return `<article class="case ${pub?'':'soon'} ${cls||''}" data-tab="CASE ${String(c.no).padStart(2,'0')}">
+  return `<article class="case ${pub?'':'soon'} ${cls||''}" data-tab="CHAPTER ${String(c.no).padStart(2,'0')}">
     ${coverHTML(c, solved)}
     ${solved?'':`<span class="stamp">${pub?(c.stamp||'可以辦案'):'調查中'}</span>`}
     <div class="sheet">
@@ -333,7 +333,7 @@ function renderCases(){
   box.innerHTML = caseCard(feat, !!sv[feat.id], 'feat') + (rest.length ? `
     <div class="minis-h"><span>其他案件</span><small>${pubs.filter(c=>sv[c.id]).length} / ${pubs.length} 案已破案</small></div>
     <div class="minis">${rest.map(c=>{ const pub=c.status==='published';
-      return `<button class="mini ${pub?'':'soon'}" data-id="${esc(c.id)}" data-tab="CASE ${String(c.no).padStart(2,'0')}" aria-label="第 ${c.no} 案：${esc(c.title)}${sv[c.id]?'（已破案）':''}">
+      return `<button class="mini ${pub?'':'soon'}" data-id="${esc(c.id)}" data-tab="CHAPTER ${String(c.no).padStart(2,'0')}" aria-label="第 ${c.no} 章：${esc(c.title)}${sv[c.id]?'（已破案）':''}">
         ${coverHTML(c, !!sv[c.id])}${pub?'':'<span class="lock">調查中</span>'}<b>${esc(c.title)}</b></button>`; }).join('')}</div>
     <div class="more" hidden><button class="btn" id="moreBtn"></button></div>` : '');
   hideEmoji(box); fitMinis();
