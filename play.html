@@ -61,7 +61,7 @@ async function loadChapters(){
   if(ch){ document.getElementById('t').textContent=`第 ${ch.no} 章・${ch.title}`; document.title=`${ch.title}・毛豆丸偵探社`; }
   if(ch && ch.status!=='published'){ document.getElementById('welcome')?.remove();msg.textContent='這個案件還在調查中，敬請期待！'; return; }
   const f=document.createElement('iframe');
-  f.title=ch?ch.title:'遊戲'; f.allow='autoplay; fullscreen'; f.src=`play/${id}/index.html`;
+  f.title=ch?ch.title:'遊戲'; f.allow='autoplay; fullscreen'; f.src=`play/${id}/index.html`+(location.hash==='#party'?'#party':'');  // #party：從關心月曆直接進聖誕派對番外
   f.onload=()=>msg.remove();
   // 遊戲演到結局時會送 {mdw:'solved'} 過來：記在這台裝置上，案件簿就會蓋「已破案」章
   addEventListener('message',e=>{ if(e.source!==f.contentWindow || !e.data || e.data.mdw!=='solved') return;

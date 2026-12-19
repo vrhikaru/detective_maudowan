@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>叮噹的關心月曆｜毛豆丸偵探社</title>
+<meta name="description" content="聖誕節前七天，每天打開一格禮物盒，和叮噹一起做一件關心別人的小事。">
+<meta name="theme-color" content="#c0392b">
+<meta name="author" content="毛豆丸工作室">
+<link rel="icon" href="../icons/icon-192.png">
+<meta property="og:title" content="叮噹的關心月曆">
+<meta property="og:description" content="聖誕節前七天，每天打開一格，和叮噹一起做一件關心別人的小事。">
+<meta property="og:image" content="https://vrhikaru.github.io/detective_maudowan/assets/covers/c12.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* 叮噹的關心月曆：12/19–12/25 每天一格禮物盒，照裝置的日期解鎖，過了的日子可以補開 */
+:root{--paper:#fff8ef;--ink:#3a2e2a;--muted:#7d6c5f;--red:#c0392b;--green:#2f7d4f;--gold:#e0a030;--line:#ead9bd;
+  --f-display:"Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(circle at 20% 0%,#fff 0,transparent 40%),var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;min-height:100dvh}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.wrap{max-width:860px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back{font-weight:900;text-decoration:none;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:4px 12px;background:#fff;box-shadow:0 3px 0 var(--ink)}
+h1{font-family:var(--f-display);font-weight:400;font-size:clamp(28px,6vw,44px);margin:14px 0 4px;line-height:1.2}
+h1 .r{color:var(--red)} h1 .g{color:var(--green)}
+.lead{margin:0;color:var(--muted)}
+.lead b{color:var(--ink)}
+.grid{display:grid;gap:12px;margin-top:18px;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.box{position:relative;aspect-ratio:1;border:3px solid var(--ink);border-radius:18px;background:var(--c);color:#fff;font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 var(--ink);transition:transform .08s,box-shadow .08s;overflow:hidden;padding:4px}
+.box:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.box::before,.box::after{content:"";position:absolute;background:var(--gold);opacity:.9}
+.box::before{left:calc(50% - 7px);top:0;bottom:0;width:14px}
+.box::after{top:calc(50% - 7px);left:0;right:0;height:14px}
+.box .d{position:relative;z-index:1;font-family:var(--f-display);font-size:clamp(22px,6vw,36px);line-height:1;text-shadow:0 2px 0 rgba(0,0,0,.25);background:var(--c);border-radius:10px;padding:2px 8px}
+.box .w{position:relative;z-index:1;font-size:12px;font-weight:900;background:var(--c);border-radius:8px;padding:0 6px}
+.box.lock{filter:grayscale(.55) brightness(1.05);cursor:default}
+.box.lock .w::before{content:"🔒 "}
+.box.today{animation:wig 1.6s ease-in-out infinite}
+@keyframes wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-4deg)}90%{transform:rotate(4deg)}95%{transform:rotate(-2deg)}}
+.box.open{background:#fffaf0;color:var(--ink)}
+.box.open::before,.box.open::after{display:none}
+.box.open img{position:absolute;inset:8% 8% 22%;width:84%;height:70%;object-fit:contain}
+.box.open .d{position:absolute;left:6px;top:6px;font-size:18px;background:var(--c);color:#fff;padding:1px 7px}
+.box.open .w{position:absolute;bottom:6px;background:transparent;color:var(--muted);font-size:12px}
+.box .stamp{position:absolute;right:4px;top:4px;z-index:2;font-size:clamp(20px,5vw,30px);transform:rotate(12deg)}
+.big{grid-column:span 1}
+.note{margin-top:22px;background:#fff;border:2px dashed var(--line);border-radius:16px;padding:12px 16px;font-size:14.5px;color:var(--muted)}
+.note b{color:var(--ink)}
+dialog{border:4px solid var(--ink);border-radius:22px;padding:0;max-width:min(94vw,480px);width:100%;background:#fffaf0;color:var(--ink)}
+dialog::backdrop{background:rgba(40,25,20,.55)}
+.dlg{display:flex;flex-direction:column;max-height:min(92dvh,720px)}
+.dlg .hd{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--c);color:#fff;font-weight:900}
+.dlg .hd button{font:inherit;font-size:22px;background:none;border:0;color:#fff;cursor:pointer;padding:2px 8px}
+.dlg .bd{padding:14px 16px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.who{display:flex;gap:12px;align-items:flex-start}
+.who img{width:92px;height:92px;object-fit:contain;flex:none;background:#fff;border-radius:16px;border:2px solid var(--line)}
+.who .say{flex:1}
+.who .n{font-weight:900;color:var(--sc)}
+.who p{margin:2px 0 0;font-size:17px}
+.task{background:#fff;border:3px solid var(--c);border-radius:16px;padding:10px 14px}
+.task .k{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.12em;color:#fff;background:var(--c);border-radius:8px;padding:0 8px}
+.task p{margin:6px 0 0;font-size:18px;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:900;font-size:16px;border:3px solid var(--ink);background:#fff;color:var(--ink);border-radius:14px;padding:9px 16px;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--green);color:#fff}
+.btn.done{background:#f2e6cf;color:var(--muted)}
+.foot{margin-top:24px;text-align:center;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../#cases">← 回案件簿</a></div>
+  <h1><span class="r">叮噹</span>的<span class="g">關心月曆</span></h1>
+  <p class="lead">點燈晚會那天，叮噹說：「從明天開始，每天打開一格，聖誕節早上打開最後一格！」<br>每一格是一件<b>關心別人的小事</b>。做到了就蓋一個章吧！</p>
+  <div class="grid" id="grid"></div>
+  <div class="note"><b>給家長：</b>月曆照這台裝置的日期打開，錯過的日子可以補開。每一格都可以按「🔊 念給我聽」。如果孩子說出讓你擔心的話，先好好聽完；需要時可以撥 <b>1925 安心專線</b>（24 小時、免付費）。故事在<a href="../play.html?c=c12">第十案《聖誕願望信箱裡的那封信》</a>。</div>
+  <p class="foot">© 毛豆丸工作室</p>
+</div>
+<dialog id="dlg"><div class="dlg"><div class="hd"><span id="dt"></span><button id="x" aria-label="關閉">✕</button></div><div class="bd" id="bd"></div></div></dialog>
+<script>
+/* 每一格：日期、說話的角色、台詞、關心小任務。party 只在最後一格：派對短篇做好後把網址填進 PARTY */
+const PARTY='../play.html?c=c12#party';
+const YEAR=2026, MONTH=12;
+const WHO={
+  ding:{n:'叮噹',c:'#c0392b',img:'img/npc_reindeer.webp'},
+  dou:{n:'豆小弟',c:'#3f9bd8',img:'../assets/chars/char_dou.png'},
+  wan:{n:'丸小姐',c:'#e86ca0',img:'../assets/chars/char_wan.png'},
+  mao:{n:'毛大哥',c:'#e8823c',img:'../assets/chars/char_mao.png'},
+  qiu:{n:'球球',c:'#a07850',img:'img/res_bear.webp'},
+  fu:{n:'福氣',c:'#d39a2c',img:'img/susp_bat.webp'},
+  tiao:{n:'跳跳',c:'#c9a0a0',img:'img/susp_rabbit.webp'}};
+const DAYS=[
+  {d:19,c:'#c0392b',who:'ding',say:'謝謝你們發現我。原來，有人問一句「你還好嗎？」心裡會暖暖的。',task:'問一個家人或朋友：「你今天好嗎？」然後安靜地聽他說完。'},
+  {d:20,c:'#2f7d4f',who:'dou',say:'我最會擊掌了！啪！有時候一個擁抱，比說很多話還有用喔。',task:'找一個人，給他一個擁抱或擊掌，跟他說：「有你真好！」'},
+  {d:21,c:'#3f9bd8',who:'wan',say:'我做了一張小卡片給叮噹。卡片不用畫得很漂亮，用心就好。',task:'畫一張小卡片，送給一個你想謝謝的人。'},
+  {d:22,c:'#e8823c',who:'mao',say:'心裡很重的時候，不用一個人扛著。說給信任的大人聽，就是很勇敢的事。',task:'想一想：難過的時候，你會想告訴哪一個大人？說出他的名字，或把他畫下來。'},
+  {d:23,c:'#a07850',who:'qiu',say:'以前我都只跟熟的朋友玩。後來我發現，有人一直站在旁邊，其實很想加入。',task:'今天找一個比較安靜的朋友，問他：「要不要一起玩？」'},
+  {d:24,c:'#d39a2c',who:'fu',say:'嘘……我偷偷在叮噹家門口放了一個小禮物。不用說是誰送的也沒關係。',task:'偷偷幫別人做一件好事：幫忙收碗、整理鞋子，或留一張小紙條。'},
+  {d:25,c:'#7a3fb0',who:'tiao',say:'聖誕快樂！我的超級秘密終於可以說了！今天大家都來廣場參加聖誕派對吧！',task:'跟你身邊的人說「聖誕快樂」，再告訴他：這七天你最喜歡哪一件小事？',party:true}];
+const KEY='mdw-care-2026';
+const dev=location.hash==='#dev';
+let done={}; try{done=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function today(){const n=new Date();if(n.getFullYear()>YEAR)return 99;if(n.getFullYear()<YEAR||n.getMonth()+1<MONTH)return 0;return n.getDate()}
+const WD='日一二三四五六';
+function wd(d){return WD[new Date(YEAR,MONTH-1,d).getDay()]}
+const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+function render(){
+  const t=dev?99:today(), g=document.getElementById('grid'); g.innerHTML='';
+  DAYS.forEach((x,i)=>{
+    const ok=x.d<=t, w=WHO[x.who], b=document.createElement('button');
+    b.className='box'+(ok?'':' lock')+(x.d===t?' today':'')+(done[x.d]?' open':'');
+    b.style.setProperty('--c',x.c);
+    b.setAttribute('aria-label',`12 月 ${x.d} 日`+(ok?(done[x.d]?'，已經做到了':''):'，還不能打開'));
+    b.innerHTML=(done[x.d]?`<img src="${w.img}" alt="">`:'')+`<span class="d">12/${x.d}</span><span class="w">${ok?(x.d===t?'今天':'星期'+wd(x.d)):x.d-t===1?'明天':'星期'+wd(x.d)}</span>`+(done[x.d]?'<span class="stamp" aria-hidden="true">⭐</span>':'');
+    b.onclick=()=>ok?openDay(x):hint(b,x);
+    g.appendChild(b);
+  });
+}
+function hint(b,x){b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260});speak(`12 月 ${x.d} 日才能打開喔`)}
+function openDay(x){
+  const w=WHO[x.who], dlg=document.getElementById('dlg');
+  dlg.style.setProperty('--c',x.c);
+  document.getElementById('dt').textContent=`🎁 12 月 ${x.d} 日（星期${wd(x.d)}）`;
+  document.getElementById('bd').innerHTML=`
+    <div class="who" style="--sc:${w.c}"><img src="${w.img}" alt="${esc(w.n)}"><div class="say"><span class="n">${esc(w.n)}</span><p>${esc(x.say)}</p></div></div>
+    <div class="task"><span class="k">今天的關心小事</span><p>${esc(x.task)}</p></div>
+    <div class="row">
+      <button class="btn" id="rd">🔊 念給我聽</button>
+      <button class="btn ${done[x.d]?'done':'go'}" id="ok">${done[x.d]?'⭐ 已經蓋章了':'✅ 我做到了！'}</button>
+      ${x.party&&PARTY?`<a class="btn go" href="${PARTY}">🎄 去參加派對</a>`:''}
+    </div>
+    ${x.party&&!PARTY?'<p style="margin:0;color:var(--muted);font-size:14px">跳跳的秘密禮物是什麼？聖誕派對就快開始了！</p>':''}`;
+  document.getElementById('rd').onclick=()=>speak(`${w.n}說：${x.say}。今天的關心小事：${x.task}`);
+  document.getElementById('ok').onclick=e=>{ if(done[x.d]){speak('已經蓋章了');return} done[x.d]=1; try{localStorage.setItem(KEY,JSON.stringify(done))}catch(err){}
+    e.currentTarget.className='btn done'; e.currentTarget.textContent='⭐ 已經蓋章了'; speak('好棒！蓋一個章！'); render(); };
+  dlg.showModal();
+}
+document.getElementById('x').onclick=()=>{document.getElementById('dlg').close();speechSynthesis&&speechSynthesis.cancel()};
+document.getElementById('dlg').addEventListener('click',e=>{if(e.target.id==='dlg')e.target.close()});
+function speak(s){try{const u=new SpeechSynthesisUtterance(s);u.lang='zh-TW';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+render();
+setInterval(render,60*60*1000);
+</script>
+</body>
+</html>

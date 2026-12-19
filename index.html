@@ -109,6 +109,9 @@ dialog.casedlg{max-width:min(94vw,440px); padding:16px}
 dialog.casedlg .case{margin-top:24px; box-shadow:none}
 dialog.casedlg .x{position:absolute; top:10px; right:12px; font:inherit; font-size:22px; font-weight:900; background:none; border:0; color:var(--ink); cursor:pointer; padding:4px 8px}
 .empty{color:var(--muted)}
+.care-bn{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff;background:#c0392b;border:3px solid var(--ink);border-radius:18px;padding:10px 16px;margin:0 0 22px;box-shadow:0 5px 0 var(--ink);font-weight:900}
+.care-bn .e{font-size:34px}.care-bn small{display:block;font-weight:500;opacity:.92}
+.care-bn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 [hidden]{display:none !important}
 
 /* 三位小偵探：名牌 */
@@ -195,6 +198,7 @@ dialog .go-link{display:none; word-break:break-all}
   <section id="cases">
     <div class="wrap">
       <div class="sec-h"><h2>案件簿</h2><p>每一案都是一個完整的故事，大約半小時，可以一次玩完，也可以分兩天玩。</p></div>
+      <a class="care-bn" id="careBn" href="care/" hidden><span class="e" aria-hidden="true">🎁</span><span>叮噹的關心月曆<small>聖誕節前每天打開一格，做一件關心別人的小事</small></span></a>
       <div class="cases" id="caseList"><p class="empty">正在翻開案件簿……</p></div>
     </div>
   </section>
@@ -284,6 +288,7 @@ async function loadChapters(){
 const $=id=>document.getElementById(id);
 const IN_APP = matchMedia('(display-mode: standalone)').matches || document.referrer.startsWith('android-app://') || navigator.standalone===true;
 if(IN_APP) document.querySelectorAll('.web-only').forEach(el=>el.hidden=true);
+(()=>{const n=new Date(),t=n.getTime();if(t>=new Date(2026,11,19).getTime()&&t<new Date(2027,0,7).getTime())$('careBn').hidden=false;})();
 $('year').textContent=(()=>{const y=new Date().getFullYear(); return y>2026?`2026–${y}`:'2026';})();
 let SITE={};
 const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
